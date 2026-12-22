@@ -1,0 +1,26 @@
+{
+  "rules": {
+    ".read": true,
+    ".write": "auth != null && auth.uid === 'REPLACE_WITH_KIM_UID'",
+    "profiles": {
+      "$id": {
+        ".write": "(!data.exists() && newData.child('id').val() === $id && newData.child('bonus').val() === 0)",
+        ".validate": "newData.hasChildren(['id','name','emoji','bonus'])",
+        "id": {".validate": "newData.val() === $id"},
+        "name": {".validate": "newData.isString() && newData.val().length <= 30"},
+        "emoji": {".validate": "newData.isString() && newData.val().length <= 12"},
+        "bonus": {".validate": "newData.isNumber()"},
+        "favorite": {".write": true},
+        "$other": {".validate": false}
+      }
+    },
+    "orders": {
+      "$id": {
+        ".write": "!data.exists() && newData.child('id').val() === $id && newData.child('status').val() === 'pending' && root.child('profiles').child(newData.child('profileId').val()).exists()",
+        ".validate": "newData.hasChildren(['id','profileId','customer','items','created','status'])",
+        "status": {".write": "data.val() === 'pending' && newData.val() === 'cancelled'"},
+        "rating": {".write": "data.parent().child('status').val() === 'completed'", ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5 && newData.val() * 2 % 1 === 0"}
+      }
+    }
+  }
+}
