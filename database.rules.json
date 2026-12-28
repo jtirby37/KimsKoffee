@@ -1,25 +1,92 @@
 {
   "rules": {
-    ".read": true,
-    ".write": "auth != null && auth.uid === 'REPLACE_WITH_KIM_UID'",
+    ".read": "auth != null && auth.uid === 'u3p92sVKY2dgtlYfy82AtzdLgIM2'",
+    ".write": "auth != null && auth.uid === 'u3p92sVKY2dgtlYfy82AtzdLgIM2'",
+    "settings": {
+      ".read": "auth != null"
+    },
+    "ingredients": {
+      ".read": "auth != null"
+    },
+    "specials": {
+      ".read": "auth != null"
+    },
     "profiles": {
+      ".indexOn": [
+        "owner"
+      ],
+      ".read": "auth != null && query.orderByChild === 'owner' && query.equalTo === auth.uid",
       "$id": {
-        ".write": "(!data.exists() && newData.child('id').val() === $id && newData.child('bonus').val() === 0)",
-        ".validate": "newData.hasChildren(['id','name','emoji','bonus'])",
-        "id": {".validate": "newData.val() === $id"},
-        "name": {".validate": "newData.isString() && newData.val().length <= 30"},
-        "emoji": {".validate": "newData.isString() && newData.val().length <= 12"},
-        "bonus": {".validate": "newData.isNumber()"},
-        "favorite": {".write": true},
-        "$other": {".validate": false}
+        ".read": "auth != null && data.child('owner').val() === auth.uid",
+        ".write": "auth != null && !data.exists() && newData.child('owner').val() === auth.uid && newData.child('id').val() === $id && newData.child('bonus').val() === 0",
+        ".validate": "newData.hasChildren(['id','owner','name','emoji','bonus'])",
+        "id": {
+          ".validate": "newData.val() === $id"
+        },
+        "owner": {
+          ".validate": "newData.isString() && (!data.exists() || newData.val() === data.val())"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 30"
+        },
+        "emoji": {
+          ".validate": "newData.isString() && newData.val().length <= 12"
+        },
+        "bonus": {
+          ".validate": "newData.isNumber()"
+        },
+        "favorite": {
+          ".write": "auth != null && data.parent().child('owner').val() === auth.uid"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     },
     "orders": {
+      ".indexOn": [
+        "owner"
+      ],
+      ".read": "auth != null && query.orderByChild === 'owner' && query.equalTo === auth.uid",
       "$id": {
-        ".write": "!data.exists() && newData.child('id').val() === $id && newData.child('status').val() === 'pending' && root.child('profiles').child(newData.child('profileId').val()).exists()",
-        ".validate": "newData.hasChildren(['id','profileId','customer','items','created','status'])",
-        "status": {".write": "data.val() === 'pending' && newData.val() === 'cancelled'"},
-        "rating": {".write": "data.parent().child('status').val() === 'completed'", ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5 && newData.val() * 2 % 1 === 0"}
+        ".read": "auth != null && data.child('owner').val() === auth.uid",
+        ".write": "auth != null && !data.exists() && newData.child('id').val() === $id && newData.child('owner').val() === auth.uid && newData.child('status').val() === 'pending' && root.child('profiles').child(newData.child('profileId').val()).child('owner').val() === auth.uid && !newData.child('rating').exists()",
+        ".validate": "newData.hasChildren(['id','owner','profileId','customer','items','created','status'])",
+        "id": {
+          ".validate": "newData.val() === $id"
+        },
+        "owner": {
+          ".validate": "newData.isString() && (!data.exists() || newData.val() === data.val())"
+        },
+        "profileId": {
+          ".validate": "newData.isString()"
+        },
+        "customer": {
+          ".validate": "newData.isString() && newData.val().length <= 50"
+        },
+        "items": {
+          ".validate": "newData.hasChildren()"
+        },
+        "created": {
+          ".validate": "newData.isNumber()"
+        },
+        "requested": {
+          ".validate": "newData.isNumber()"
+        },
+        "specialId": {
+          ".validate": "newData.isString()"
+        },
+        "status": {
+          ".write": "auth != null && data.parent().child('owner').val() === auth.uid && data.val() === 'pending' && newData.val() === 'cancelled'",
+          ".validate": "newData.val() === 'pending' || newData.val() === 'accepted' || newData.val() === 'brewing' || newData.val() === 'ready' || newData.val() === 'completed' || newData.val() === 'cancelled' || newData.val() === 'declined'"
+        },
+        "rating": {
+          ".write": "auth != null && data.parent().child('owner').val() === auth.uid && data.parent().child('status').val() === 'completed' && newData.exists()",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5 && newData.val() * 2 % 1 === 0"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     }
   }
